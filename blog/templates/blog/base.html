@@ -21,6 +21,9 @@
                     </li>
                     {% if user.is_authenticated %}
                         <li class="nav-item">
+                            <a class="nav-link" href="{% url 'deepidv-verify' %}">Verify Identity</a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link" href="{% url 'post-create' %}">New Post</a>
                         </li>
                         <li class="nav-item">
@@ -43,6 +46,12 @@
                     {{ message }}
                 </div>
             {% endfor %}
+        {% endif %}
+        {% if user.is_authenticated and not user.profile.deepidv_verified and request.resolver_match.url_name != 'deepidv-verify' %}
+            <div class="alert alert-warning d-flex justify-content-between align-items-center">
+                <span>Please complete your deepidv kyc verification to gain full access to publishing posts.</span>
+                <a href="{% url 'deepidv-verify' %}" class="btn btn-warning btn-sm">Verify Now</a>
+            </div>
         {% endif %}
         {% block content %}{% endblock %}
     </main>

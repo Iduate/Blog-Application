@@ -1,0 +1,56 @@
+{% extends "blog/base.html" %}
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-dark text-white">
+                    <h4 class="mb-0">deepidv kyc verification</h4>
+                </div>
+                <div class="card-body">
+                    <p class="lead">To ensure a safe community, we require all users to complete identity verification before creating new posts.</p>
+
+                    <div class="border rounded p-4 mb-4 bg-light">
+                        <h5 class="mb-3">Verification Status:
+                            {% if profile.deepidv_verified %}
+                                <span class="badge bg-success">Verified</span>
+                            {% elif profile.deepidv_status == 'pending' %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            {% elif profile.deepidv_status == 'rejected' %}
+                                <span class="badge bg-danger">Rejected</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Unverified</span>
+                            {% endif %}
+                        </h5>
+
+                        {% if profile.deepidv_verified %}
+                            <div class="alert alert-success mb-0">
+                                Thank you! Your identity has been verified via deepidv. You now have full posting privileges.
+                            </div>
+                        {% elif profile.deepidv_status == 'pending' %}
+                            <p class="mb-3">We have created a verification session. Please complete the process using the link below if you haven't already:</p>
+                            {% if profile.deepidv_url %}
+                                <a href="{{ profile.deepidv_url }}" target="_blank" class="btn btn-primary mb-3">Continue Verification Flow</a>
+                            {% endif %}
+
+                            <form method="POST" action="{% url 'deepidv-status' %}">
+                                {% csrf_token %}
+                                <p class="mb-2 small text-muted">Once you have completed the verification in the external link, click below to check and update your status:</p>
+                                <button type="submit" class="btn btn-outline-primary">Check & Update Status</button>
+                            </form>
+                        {% else %}
+                            <form method="POST">
+                                {% csrf_token %}
+                                <p class="mb-3">Clicking the button below will securely initialize a verification session. You will be redirected to deepidv to safely upload your identity details.</p>
+                                <button type="submit" class="btn btn-success btn-lg">Start Verification Process</button>
+                            </form>
+                        {% endif %}
+                    </div>
+
+                    <div class="text-center mt-3">
+                        <a href="{% url 'blog-home' %}" class="btn btn-link text-muted">Back to Home</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock content %}
